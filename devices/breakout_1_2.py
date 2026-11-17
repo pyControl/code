@@ -1,8 +1,13 @@
+import pyControl.hardware as hw
 from pyControl.hardware import Port
 
 
 class Breakout_1_2:
+    timer_accuracy_threshold_us = 770
+
     def __init__(self):
+        hw.timer_accuracy_threshold_us = self.timer_accuracy_threshold_us
+
         # Inputs and outputs.
         self.port_1 = Port(DIO_A="X1", DIO_B="X2", POW_A="Y7", POW_B="Y8", POW_C="Y11", UART=4, ENCODER=2)
         self.port_2 = Port(DIO_A="Y3", DIO_B="Y4", POW_A="X4", POW_B="X18", POW_C="Y12")

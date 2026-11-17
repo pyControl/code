@@ -52,6 +52,10 @@ available_timers = [2, 3, 5, 7, 8, 9, 10, 11, 12, 13, 14]
 
 claimed_timers = {}  # {timer: owner} for timers reserved with claim_timer().
 
+# Sub-millisecond scheduling threshold set by breakout classes. If None, timer
+# scheduling retains the legacy behavior of rounding down to the current tick.
+timer_accuracy_threshold_us = None
+
 initialised = False  # Set to True once hardware has been intiialised.
 
 interrupt_queue = Ring_buffer()  # Queue for processing hardware interrupts.
