@@ -10,12 +10,19 @@ from devices import *
 
 # Define hardware (normally done in seperate hardware definition file).
 
+# Pyboard (breakout 1.2).
 pyboard_button = Digital_input("X17", falling_event="button_press", pull="up")  # USR button on pyboard.
-
 blue_LED = Digital_output("B4")
 red_LED = Digital_output("A13")
 green_LED = Digital_output("A14")
 yellow_LED = Digital_output("A15")
+
+# Hub H7.
+# pyboard_button = Digital_input("C13", falling_event="button_press", pull="up")  # Button A.
+# blue_LED = Digital_output("D2", inverted=True)
+# red_LED = Digital_output("E11", inverted=True)
+# green_LED = Digital_output("E3", inverted=True)
+# yellow_LED = Digital_output("C9", inverted=True)
 
 # States and events.
 

@@ -30,18 +30,21 @@ bonus_trigger = Analog_trigger(
 )
 # Instantiate hardware - would normally be in a seperate hardware definition file.
 
-board = Breakout_1_2()  # Breakout board.
+board = Breakout_1_2()
+wheel_port = board.port_1  # Running wheel must be plugged into port 1.
 
+# board = Hub_H7()
+# wheel_port = board.port_2  # Running wheel must be plugged into port 2 (or port 4).
 
 running_wheel = Rotary_encoder(
     name="running_wheel",
     sampling_rate=100,
     output="velocity",
     triggers=[running_trigger, bonus_trigger],
-    port=board.port_1,  # Running wheel must be plugged into port 1 of breakout board.
+    port=wheel_port,
 )
 
-solenoid = Digital_output(board.port_2.POW_A)  # Reward delivery solenoid.
+solenoid = Digital_output(board.port_3.POW_A)  # Reward delivery solenoid.
 
 # States and events.
 

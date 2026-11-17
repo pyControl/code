@@ -7,8 +7,13 @@ from devices import *
 
 # Define hardware
 
-button = Digital_input("X17", rising_event="button_press", pull="up")  # pyboard usr button.
+# Pyboard (breakout 1.2).
+button = Digital_input("X17", falling_event="button_press", pull="up")  # pyboard usr button.
 LED = Digital_output("B4")
+
+# Hub H7.
+# button = Digital_input("C13", falling_event="button_press", pull="up")  # Button A.
+# LED = Digital_output("D2", inverted=True)  # Blue LED.
 
 # States and events.
 
