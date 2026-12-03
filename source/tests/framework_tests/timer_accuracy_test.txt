@@ -7,7 +7,8 @@ Software timers are checked on the 1 ms framework tick, so a timer set late in
 a tick used to fire up to 1 ms early. A breakout class can set
 timer_accuracy_threshold_us: a timer set more than this long after the last
 tick is scheduled one tick later, so on average timers fire on time.
-Breakout_1_2 sets 770 us. Other breakouts keep the legacy scheduling.
+Breakout_1_2 sets 770 us and Hub_H7 sets 570 us. Other breakouts keep the
+legacy scheduling.
 
 timer_accuracy_test.py measures this on the board itself, with no additional
 hardware, and gives the threshold to use for a breakout.
@@ -48,7 +49,9 @@ variation (also for runs with v.n_trials = 10000, so average several runs to
 get closer than that). Re-calibrate after changing the firmware or MCU clock.
 
 The Breakout_1_2 value was measured on a pyboard v1.1 (STM32F405, 168 MHz)
-with MicroPython 1.29.0.
+and the Hub_H7 value on a pyControl Hub H7 (STM32H743, 480 MHz), both with
+MicroPython 1.29.0. On the Hub H7 the mean error is -433 us with legacy
+scheduling and -2 us with the correction (10,000 trials).
 
 The ideal threshold also depends on how much code a task runs between the
 action it times (e.g. turning an output on) and the set_timer call, so values

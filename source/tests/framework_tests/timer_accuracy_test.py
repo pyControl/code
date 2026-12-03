@@ -21,12 +21,14 @@ import pyb
 import pyControl.framework as fw
 import pyControl.hardware as hw
 from pyControl.utility import *
-from devices import Breakout_1_2
+from devices import Breakout_1_2, Hub_H7
 
 # Threshold of the breakout class for this MCU, None if there is no calibrated value.
 machine = os.uname().machine
 if "STM32F405" in machine:
     board_threshold_us = Breakout_1_2.timer_accuracy_threshold_us
+elif "HUB" in machine.upper():  # "pyControl H743 Hub with STM32H743" or "PYCONTROL_HUB ..."
+    board_threshold_us = Hub_H7.timer_accuracy_threshold_us
 else:
     board_threshold_us = None
 

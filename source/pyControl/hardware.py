@@ -535,6 +535,16 @@ class Port:
         self.ENCODER = ENCODER  # Timer whose CH1/CH2 inputs are DIO_A/DIO_B, if the port supports an encoder.
 
 
+class I2CConnector:
+    # 4-pin JST-SH I2C connector (Qwiic / STEMMA QT). Drivers can use the same
+    # I2C attribute as Port. Share one I2C object when a connector and port
+    # use the same bus.
+    def __init__(self, SCL, SDA, I2C):
+        self.SCL = SCL
+        self.SDA = SDA
+        self.I2C = I2C
+
+
 # IO_expander_pin -------------------------------------------------------------
 
 
