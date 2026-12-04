@@ -1,3 +1,5 @@
+import pyb
+
 from . import framework as fw
 
 # Timer variables
@@ -21,7 +23,17 @@ def reset():
 
 def set(interval, event_type, subtype, content):
     # Set a timer to trigger specified event after 'interval' ms has elapsed.
-    active_timers.append(fw.Datatuple(fw.current_time + int(interval), event_type, subtype, content))
+    threshold_us = fw.hw.timer_accuracy_threshold_us
+    adjustment = 0
+    if threshold_us is not None:
+        irq_state = pyb.disable_irq()
+        us_since_tick = pyb.elapsed_micros(fw._last_tick_us)
+        current_time = fw.current_time
+        pyb.enable_irq(irq_state)
+        adjustment = 1 if us_since_tick >= threshold_us else 0
+    else:
+        current_time = fw.current_time
+    active_timers.append(fw.Datatuple(current_time + int(interval) + adjustment, event_type, subtype, content))
     active_timers.sort(reverse=True)
 
 

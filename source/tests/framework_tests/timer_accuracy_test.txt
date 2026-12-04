@@ -1,0 +1,71 @@
+Timer accuracy test
+===================
+
+Purpose
+-------
+Software timers are checked on the 1 ms framework tick, so a timer set late in
+a tick used to fire up to 1 ms early. A breakout class can set
+timer_accuracy_threshold_us: a timer set more than this long after the last
+tick is scheduled one tick later, so on average timers fire on time.
+Breakout_1_2 sets 770 us and Hub_H7 sets 570 us. Other breakouts keep the
+legacy scheduling.
+
+timer_accuracy_test.py measures this on the board itself, with no additional
+hardware, and gives the threshold to use for a breakout.
+
+Running the test
+----------------
+Run timer_accuracy_test.py from the GUI (about 40 s). Each trial sets a timer
+at a random time within the tick, using set_timer or timed_goto_state with
+a 10 ms interval (v.intervals), and measures with pyb.micros() how long the
+timer takes to be processed. Trials alternate between the board's threshold
+and legacy scheduling. At the end the log shows, for each condition, the
+timing error (measured minus requested interval) in microseconds, here from a
+run with v.n_trials = 10000:
+
+  timer_accuracy set_timer correction=off n=2500 mean=-245 sd=283 min=-729 max=277 (us)
+  timer_accuracy set_timer correction=on n=2500 mean=-19 sd=290 min=-514 max=510 (us)
+  ...
+  timer_accuracy suggested threshold_us=770
+
+With the correction the mean error should be within ~50 us of zero and the
+range about -500 to +500 us. The standard deviation (~290 us, 1 ms / sqrt(12))
+and range are set by the 1 ms tick, so the correction doesn't reduce them.
+
+Set v.print_trials to True to print one line per trial, for example to plot
+the error against the time since the last tick.
+
+Calibrating a breakout
+----------------------
+The threshold is about 500 us plus the time from a tick to the timer being
+processed, which depends on the MCU, clock and MicroPython firmware. To
+calibrate a breakout, add its class to the board detection at the top of
+timer_accuracy_test.py, run the test and set timer_accuracy_threshold_us in
+its class to the suggested threshold. With no threshold set, the test only runs
+legacy trials and the suggestion is a first estimate: set it and run the test
+again (or set v.threshold_us to try a value without editing the class). Repeat
+until the suggestion changes by less than ~10 us, which is the run-to-run
+variation (also for runs with v.n_trials = 10000, so average several runs to
+get closer than that). Re-calibrate after changing the firmware or MCU clock.
+
+The Breakout_1_2 value was measured on a pyboard v1.1 (STM32F405, 168 MHz)
+and the Hub_H7 value on a pyControl Hub H7 (STM32H743, 480 MHz), both with
+MicroPython 1.29.0. On the Hub H7 the mean error is -433 us with legacy
+scheduling and -2 us with the correction (10,000 trials).
+
+The ideal threshold also depends on how much code a task runs between the
+action it times (e.g. turning an output on) and the set_timer call, so values
+within ~25 us of each other are equivalent in practice.
+
+Optional check with a loopback cable
+------------------------------------
+The test times itself in software. To check that this matches the signals at
+the pins, connect port 1 to port 2 of a Breakout_1_2 with an RJ45 cable, so
+X1 connects to Y3 and X2 to Y4. A task can then drive a stimulus from a
+hardware timer on X2 (TIM5 channel 2), read it with a Digital_input on Y4, and
+pulse X1 for each trial, timestamping the pulse edges on Y3 with a pin
+interrupt. When this was done for Breakout_1_2, trials triggered by the input
+events gave the same suggested threshold as this test (777 us, vs 767-784 us
+in separate runs of this test).
+The pulses at the pins were a constant 40 +/- 5 us longer than the software
+timing, which is the time taken by the timing code around the pin writes.

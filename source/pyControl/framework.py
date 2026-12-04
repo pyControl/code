@@ -70,13 +70,16 @@ check_timers = False  # Flag to say timers need to be checked, set True by clock
 
 start_time = 0  # Time at which framework run is started.
 
+_last_tick_us = None  # Microsecond timestamp of the most recent framework tick.
+
 # Framework functions ---------------------------------------------------------
 
 
 def _clock_tick(t):
     # Set flag to check timers, called by hardware timer once each millisecond.
-    global check_timers, current_time
+    global check_timers, current_time, _last_tick_us
     current_time = pyb.elapsed_millis(start_time)
+    _last_tick_us = pyb.micros()
     check_timers = True
 
 
@@ -126,7 +129,7 @@ def receive_data():
 def run():
     # Run framework for specified number of seconds.
     # Pre run
-    global current_time, start_time, running
+    global current_time, start_time, running, _last_tick_us
     timer.reset()
     event_queue.reset()
     data_output_queue.reset()
@@ -136,6 +139,7 @@ def run():
     current_time = 0
     ut.print_variables(when="t")
     start_time = pyb.millis()
+    _last_tick_us = pyb.micros()
     clock.init(freq=1000)
     clock.callback(_clock_tick)
     sm.start()

@@ -6,7 +6,8 @@ from devices import *
 
 # Define hardware (normally done in seperate hardware definition file).
 
-blue_LED = Digital_output("B4")
+blue_LED = Digital_output("B4")  # Pyboard (breakout 1.2).
+# blue_LED = Digital_output("D2", inverted=True)  # Hub H7.
 
 # States and events.
 
